@@ -1,12 +1,12 @@
-############################################################################################################################
+10:05 18/05/2025############################################################################################################################
 
 #
 #   Initials setup
 #
 sudo apt update
-sudo apt dist=upgrade -y
+sudo apt dist-upgrade -y
 
-sudo apt install vim inetutils-ping
+sudo apt install vim inetutils-ping -y
 sudo apt install openssh-client openssh-server -y
 systemctl enable ssh
 
@@ -64,7 +64,7 @@ sudo add-apt-repository ppa:maxmind/ppa
 sudo apt update
 sudo apt install geoipupdate
 
-add to crontab, ie 31 1 * * 6,4 /usr/local/bin/geoipupdate for twice a week
+add to crontab, ie 31 1 * * 6,4 /usr/bin/geoipupdate for twice a week
 
 
 #NFS connections
@@ -100,12 +100,75 @@ This change will disable the AppArmor profile for the container, allowing it to 
 
 
 
+Zabbix Agent
+
+sudo wget https://repo.zabbix.com/zabbix/7.2/release/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.2+ubuntu24.04_all.deb
+sudo dpkg -i zabbix-release_latest_7.2+ubuntu24.04_all.deb
+sudo apt update
+sudo apt install zabbix-agent
 
 
 
+Resize Disks
+
+To extend a partition in Ubuntu 24.04 using the command line, you'll need to resize the virtual disk (if using a VM), then use growpart to resize the partition, and finally resize2fs to extend the filesystem. 
+
+Here's a breakdown of the process:
+1. Check Current Disk Space:
+Use df -h to see the current disk space usage of your partitions.
+Use lsblk to identify the disk and partition you want to extend. 
+
+2. Resize the Virtual Disk (if applicable):
+If you're using a virtual machine (like VMware or VirtualBox), you'll need to increase the virtual disk size within the hypervisor software before proceeding. 
+
+3. Resize the Partition:
+Identify the partition:
+Use lsblk to determine the device name of the partition you want to extend (e.g., /dev/sda1). 
+Use growpart:
+Open a terminal and run sudo growpart /dev/sdX <partition_number> where /dev/sdX is the device name and <partition_number> is the number of the partition. 
+For example, to extend /dev/sda1, you would run sudo growpart /dev/sda 1. 
+Alternative (if using LVM):
+If you are using LVM (Logical Volume Management), you might need to use pvresize to resize the physical volume, then lvresize to grow the logical volume, and finally resize2fs on the logical volume. 
+sudo pvresize /dev/sdX 
+sudo lvresize -l +100%FREE /dev/mapper/vg-lv 
+sudo resize2fs /dev/mapper/vg-lv 
+
+4. Resize the Filesystem:
+Use resize2fs:
+Open a terminal and run sudo resize2fs /dev/sdX<partition_number> where /dev/sdX is the device name and <partition_number> is the number of the partition. 
+For example, to resize /dev/sda1, you would run sudo resize2fs /dev/sda1. 
+Alternative (if using LVM):
+If you are using LVM, you would have already run resize2fs in step 3. 
+
+5. Verify the Extension:
+Use df -h again to verify that the disk space has been extended. 
+Example (Non-LVM):
+Let's say you want to extend the partition /dev/sda1:
+Check disk space: df -h
+Resize virtual disk (if applicable)
+Resize partition: sudo growpart /dev/sda 1
+Resize filesystem: sudo resize2fs /dev/sda1
+Verify: df -h
+Example (LVM):
+
+Check disk space: df -h
+Resize virtual disk (if applicable)
+Resize physical volume: sudo pvresize /dev/sda1
+Resize logical volume: sudo lvresize -l +100%FREE /dev/mapper/vg-lv
+Resize filesystem: sudo resize2fs /dev/mapper/vg-lv
+Verify: df -h
+
+Important Notes:
+Backup your data before making any changes to your partitions.
+Be careful when identifying the correct device and partition numbers, as incorrect commands can lead to data loss.
+If you are unsure about any of these steps, it's always best to consult the Ubuntu documentation or seek help from a knowledgeable user. 
 
 
+ZFS Permissions
 
+zfs set xattr=sa figjam-zfs-storage/files
+zfs set acltype=posixacl figjam-zfs-storage/files
+zfs set aclinherit=passthrough figjam-zfs-storage/files
 
 
 
