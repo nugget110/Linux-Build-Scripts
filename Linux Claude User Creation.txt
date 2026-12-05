@@ -1,0 +1,30 @@
+###  claude user
+
+# Create group claude with GID 1002 (skipped if it already exists)
+getent group claude >/dev/null || groupadd -g 1002 claude
+
+# Create user claude with UID 1002 / GID 1002, home dir and bash shell (skipped if it already exists)
+id claude >/dev/null 2>&1 || useradd -m -u 1002 -g 1002 -s /bin/bash -c "Claude" claude
+
+# Set password (interactive prompt)
+passwd claude
+
+# Log access and sudo
+usermod -aG adm,systemd-journal claude
+usermod -aG sudo claude
+
+# Passwordless sudo
+echo "claude ALL=(ALL) NOPASSWD:ALL" | tee /etc/sudoers.d/claude
+chmod 440 /etc/sudoers.d/claude
+
+
+
+###### Optional Validations
+
+# Validate sudoers syntax
+visudo -c -f /etc/sudoers.d/claude
+
+# Verify
+id claude
+getent passwd claude
+sudo -l -U claude
